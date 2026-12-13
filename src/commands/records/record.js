@@ -116,9 +116,9 @@ async function createRecordFile(message, fileName, levelName, levelId, jsonInfo,
     ]);
 
     let isPlatformer = false;
-    let matchingLevel = levels.find(lvl => lvl.level_id.toString() === levelId);
+    let matchingLevel = levels.find(lvl => lvl.level_id.toString() === levelId && lvl.name === levelName);
     if (!matchingLevel) {
-        matchingLevel = levelsPlat.find(lvl => lvl.level_id.toString() === levelId);
+        matchingLevel = levelsPlat.find(lvl => lvl.level_id.toString() === levelId && lvl.name === levelName);
         if (!matchingLevel)
             throw new Error(`The level **${levelName} - ${levelId}** does not exist in AREDL`);
         isPlatformer = true;
@@ -182,15 +182,15 @@ async function createRecordFile(message, fileName, levelName, levelId, jsonInfo,
     const levelLists = listRespose.content;
     const currentLevels = isPlatformer ? levelsPlat : levels;
 
-    if (!levelLists.find(lvl => lvl.id.toString() === levelId)) {
+    if (!levelLists.find(lvl => lvl.id.toString() === levelId && lvl.name === levelName)) {
 
         let insertIndex = levelLists.length;
-        const levelIndex = currentLevels.findIndex(lvl => `${lvl.level_id}` === levelId);
+        const levelIndex = currentLevels.findIndex(lvl => `${lvl.level_id}` === levelId && lvl.name === levelName);
 
         for (let i = 0; i < levelLists.length; i++) {
-            const currentLevelId = currentLevels.find(lvl => `${lvl.level_id}` === levelLists[i].id)?.level_id.toString();
+            const currentLevelId = currentLevels.find(lvl => `${lvl.level_id}` === levelLists[i].id && lvl.name === levelLists[i].name)?.level_id.toString();
             if (currentLevelId) {
-                const currentIndex = currentLevels.findIndex(lvl => `${lvl.level_id}` === currentLevelId);
+                const currentIndex = currentLevels.findIndex(lvl => `${lvl.level_id}` === currentLevelId && lvl.name === currentLevels[i].name);
                 if (levelIndex < currentIndex) {
                     insertIndex = i;
                     break;
@@ -205,16 +205,16 @@ async function createRecordFile(message, fileName, levelName, levelId, jsonInfo,
 
         if (insertIndex - 1 >= 0)
             changes.levelNameUp =
-                currentLevels.find(lvl => `${lvl.level_id}` === levelLists[insertIndex - 1].id)?.name || null;
+                currentLevels.find(lvl => `${lvl.level_id}` === levelLists[insertIndex - 1].id && lvl.name === levelLists[insertIndex - 1].name)?.name || null;
         if (insertIndex + 1 < levelLists.length)
             changes.levelNameDown =
-                currentLevels.find(lvl => `${lvl.level_id}` === levelLists[insertIndex + 1].id)?.name || null;
+                currentLevels.find(lvl => `${lvl.level_id}` === levelLists[insertIndex + 1].id && lvl.name === levelLists[insertIndex + 1].name)?.name || null;
         if (levelLists.length > 150 && insertIndex < 150)
             changes.levelLegacy =
-                currentLevels.find(lvl => `${lvl.level_id}` === levelLists[150].id)?.name || null;
+                currentLevels.find(lvl => `${lvl.level_id}` === levelLists[150].id && lvl.name === levelLists[150].name)?.name || null;
         if (insertIndex < 75)
             changes.levelExtended =
-                currentLevels.find(lvl => `${lvl.level_id}` === levelLists[75].id)?.name || null;
+                currentLevels.find(lvl => `${lvl.level_id}` === levelLists[75].id && lvl.name === levelLists[75].name)?.name || null;
 
         const fileEditedList = Buffer.from(JSON.stringify(levelLists, null, 4)).toString("base64");
         await axios.put(`${process.env.URL_API_GITHUB}/public/data/${fileNameList}.json`, {
@@ -426,7 +426,7 @@ async function handleProgress(message, isAccept) {
         }
 
         if (isAccept) {
-            const fileName = levelId;
+            const fileName = levelId + (levelName.endsWith('(2P)') ? '_2p' : '');
             let isUpdate = false;
 
             let file = await getGitHubFile(fileName);
