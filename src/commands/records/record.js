@@ -195,6 +195,8 @@ async function createRecordFile(message, fileName, levelName, levelId, jsonInfo,
             }
         }
 
+        logger.DBG(`Inserting level **${levelName}** at index ${insertIndex} in ${fileNameList}.json`);
+
         levelLists.splice(insertIndex, 0, { id: levelId, name: levelName })
 
         changes.levelInserted = levelName;
