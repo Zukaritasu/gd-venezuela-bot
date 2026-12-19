@@ -15,7 +15,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-const { ChatInputCommandInteraction, Message, Client, TextChannel } = require('discord.js');
+const { ChatInputCommandInteraction, Message, Client, TextChannel, GuildMember } = require('discord.js');
 const { RESTJSONErrorCodes, MessageFlags } = require('discord-api-types/v10')
 const { Db } = require('mongodb');
 const utils = require('../../utils')
@@ -24,6 +24,36 @@ const aredlapi = require('../../apis/aredlapi');
 const channels = require('../../../.botconfig/channels.json');
 const gdvzlalistapi = require('../../apis/gdvzlalistapi');
 const { COLL_GDVZLA_LIST_PROFILES } = require('../../../.botconfig/database-info.json');
+
+/**
+ * _id: string, userId: string, username: string, state: string
+ */
+
+/**
+ * @typedef {Object} SubmitProfile
+ * @property {string} _id
+ * @property {string} userId
+ * @property {string} username
+ * @property {string} state
+ */
+
+/**
+ * Checks if a guild member is authorized to submit records for other members.
+ * 
+ * @param {GuildMember} member - The guild member to check for authorization.
+ * @returns {Promise<boolean>} - Returns true if the member is authorized, false otherwise.
+ */
+async function isAuthorizedStaff(member) {
+    // roles authorized to submit records for other members
+    const authorizedRoles = [
+        '1119804656923709512', // Dictador
+        '1119804806521946155', // Tribunal
+        '1121221914254397592', // Ministerio
+        '1495948089683345500'  // PL Moderator
+    ];
+
+    return member.roles.cache.some(role => authorizedRoles.includes(role.id));
+}
 
 /**
  * 
@@ -64,6 +94,7 @@ async function getLevelPlatformTime(message, param) {
  * @param {number | null} position - The position of the level in the list.
  * @param {boolean} isPlatformer - Whether the level is a platformer level.
  * @returns {Promise<boolean>} - Returns true if the level is legacy, false otherwise.
+ * @deprecated
  */
 async function isLegacyLevel(levelId, position, isPlatformer) {
     const levelList = await gdvzlalistapi.getLevelListIDs(isPlatformer ? 'PLATFORMER' : 'CLASSIC');
@@ -95,13 +126,21 @@ async function isLegacyLevel(levelId, position, isPlatformer) {
  * @param {Db} db 
  * @param {string} username 
  * 
- * @returns {Promise<{_id: string, userId: string, username: string, state: string} | null>} - Returns
+ * @returns {Promise<SubmitProfile | null>} - Returns
  * the profile object if found, otherwise null.
  */
 async function getProfile(interaction, db, username) {
     try {
+        if (!isAuthorizedStaff(interaction.member)) {
+            await sendErrorDM(interaction, 'No tienes permisos para enviar records de otros miembros.');
+            return null;
+        }
+
+        /**@type {SubmitProfile | null} */
         const profile = await db.collection(COLL_GDVZLA_LIST_PROFILES).findOne({ username: username })
-        if (profile) return profile;
+        if (profile) {
+            return profile;
+        }
 
         if (interaction instanceof Message)
             await sendErrorDM(interaction, 'Usuario no encontrado. Verifica e intenta nuevamente. Si el usuario no existe, puedes crear uno con el comando `/records perfil crear`.');
