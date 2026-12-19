@@ -63,8 +63,6 @@ async function isAuthorizedStaff(member) {
         }
     }
 
-    logger.DBG('Member roles:', member.roles.cache.map(role => role.id), 'Has authorized role:', member.roles.cache.hasAny(...authorizedRoles));
-
     return member.roles.cache.hasAny(...authorizedRoles)
 }
 
@@ -144,7 +142,7 @@ async function isLegacyLevel(levelId, position, isPlatformer) {
  */
 async function getProfile(interaction, db, username) {
     try {
-        if (!isAuthorizedStaff(interaction.member)) {
+        if (!await isAuthorizedStaff(interaction.member)) {
             await sendErrorDM(interaction, 'No tienes permisos para enviar records de otros miembros.');
             return null;
         }
