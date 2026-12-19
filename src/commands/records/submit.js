@@ -52,7 +52,7 @@ async function isAuthorizedStaff(member) {
         '1495948089683345500'  // PL Moderator
     ];
 
-    return member.roles.cache.some(role => authorizedRoles.includes(role.id));
+    return member.roles.cache.some(role => authorizedRoles === role.id);
 }
 
 /**
