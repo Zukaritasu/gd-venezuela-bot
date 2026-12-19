@@ -52,7 +52,16 @@ async function isAuthorizedStaff(member) {
         '1495948089683345500'  // PL Moderator
     ];
 
-    return member.roles.cache.some(role => authorizedRoles === role.id);
+    if (member.roles.cache.size === 0 || member.roles.cache.size === 1) {
+        try {
+            await member.fetch();
+        } catch (error) {
+            logger.ERR('Error fetching member roles:', error);
+            return false;
+        }
+    }
+
+    return member.roles.cache.hasAny(...authorizedRoles)
 }
 
 /**
