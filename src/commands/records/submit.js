@@ -44,6 +44,8 @@ const { COLL_GDVZLA_LIST_PROFILES } = require('../../../.botconfig/database-info
  * @returns {Promise<boolean>} - Returns true if the member is authorized, false otherwise.
  */
 async function isAuthorizedStaff(member) {
+    if (!member) return false;
+
     // roles authorized to submit records for other members
     const authorizedRoles = [
         '1119804656923709512', // Dictador
@@ -60,6 +62,8 @@ async function isAuthorizedStaff(member) {
             return false;
         }
     }
+
+    logger.DBG('Member roles:', member.roles.cache.map(role => role.id), 'Has authorized role:', member.roles.cache.hasAny(...authorizedRoles));
 
     return member.roles.cache.hasAny(...authorizedRoles)
 }
