@@ -411,8 +411,8 @@ async function sendErrorDM(message, errorMessage) {
         try {
             await user.send(errorMessage);
         } catch (error) {
-            logger.ERR('Error sending DM to user:', JSON.stringify(error), 'Code:', error?.code || 'N/A');
-            if (error.code === RESTJSONErrorCodes.CannotSendMessagesToThisUser) {
+            if (error?.code === RESTJSONErrorCodes.CannotSendMessagesToThisUser ||
+                error?.code === RESTJSONErrorCodes.CannotSendMessagesToThisUserDueToHavingNoMutualGuilds) {
                 try {
                     await message.guild.channels.cache.get(channels.BOT)?.send(`<@${user.id}> ${errorMessage}`);
                 } catch (error) {
