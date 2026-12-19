@@ -142,14 +142,13 @@ async function isLegacyLevel(levelId, position, isPlatformer) {
  */
 async function getProfile(interaction, db, username) {
     try {
-        if (!await isAuthorizedStaff(interaction.member)) {
-            await sendErrorDM(interaction, 'No tienes permisos para enviar records de otros miembros.');
-            return null;
-        }
-
         /**@type {SubmitProfile | null} */
         const profile = await db.collection(COLL_GDVZLA_LIST_PROFILES).findOne({ username: username })
         if (profile) {
+            if (profile.userId !== interaction.user.id && !await isAuthorizedStaff(interaction.member)) {
+                await sendErrorDM(interaction, 'No tienes permisos para enviar records de otros miembros.');
+                return null;
+            }
             return profile;
         }
 
