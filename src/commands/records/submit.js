@@ -207,23 +207,41 @@ async function getLevelName(message, level) {
  */
 async function getVideoLink(interaction, videoLink) {
     let link = videoLink.trim();
+
+    const sendMessageError = async (interaction, errorMessage) => {
+        try {
+            if (interaction instanceof Message) {
+                await sendErrorDM(interaction, errorMessage);
+            } else if (interaction instanceof ChatInputCommandInteraction) {
+                await interaction.editReply(errorMessage);
+            }
+        } catch (e) {
+            logger.ERR('Error sending message:', e);
+        }
+    }
+
     try {
         if (interaction instanceof ChatInputCommandInteraction) {
             new URL(link);
-            return utils.normalizeYoutubeLink(link);
+            if (utils.isValidYouTubeUrl(link)) {
+                return utils.normalizeYoutubeLink(link);
+            }
         } else if (link.toLowerCase().startsWith('video:') || link.toLowerCase().startsWith('vídeo:')) {
             link = link.substring(6).trim();
             new URL(link);
-            return utils.normalizeYoutubeLink(link);
+            if (utils.isValidYouTubeUrl(link)) {
+                return utils.normalizeYoutubeLink(link);
+            }
         }
+
+        sendMessageError(interaction, 'El enlace del video proporcionado no es válido. Asegúrate de que sea un enlace de YouTube válido y que esté en el formato correcto.');
+        return null;
     } catch {
 
     }
 
-    if (interaction instanceof Message)
-        await sendErrorDM(interaction, 'El formato del enlace del video es inválido. Debe ser "video: tu enlace".');
-    else if (interaction instanceof ChatInputCommandInteraction)
-        await interaction.editReply('El formato del enlace del video es inválido. Debe ser "video: tu enlace".');
+    sendMessageError(interaction, 'El formato del enlace del video es inválido. Debe ser "video: tu enlace".');
+
     return null;
 }
 
