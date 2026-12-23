@@ -424,11 +424,7 @@ async function sendErrorDM(message, errorMessage) {
         if (message instanceof Message) {
             await message.react('❌').catch(() => null);
             setTimeout(async () => {
-                try {
-                    await message.delete();
-                } catch (error) {
-                    logger.ERR('Error deleting message after sending error DM:', error);
-                }
+                await message.delete().catch(() => null);
             }, 10000);
         }
     } catch (e) {
