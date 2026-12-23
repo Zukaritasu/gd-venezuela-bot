@@ -55,7 +55,7 @@ async function view(client, database, interaction) {
 	try {
 		await interaction.deferReply();
 
-		const user = interaction.options.getUser('usuario') || interaction.user;
+		const user = interaction.options.getUser('usuario') ?? interaction.user;
 		let member = interaction.guild.members.cache.get(user.id);
 		if (!member) {
 			try {
@@ -77,7 +77,7 @@ async function view(client, database, interaction) {
 
 		const [profileRaw, userActivity] = await Promise.all([
 			database.collection(COLL_PROFILES).findOne({ userId: user.id }),
-			activity.getUserActivityData(database, interaction)
+			activity.getUserActivityData(database, { user })
 		]);
 
 		/** @type {Profile} */
