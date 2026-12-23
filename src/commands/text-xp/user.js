@@ -173,13 +173,20 @@ async function position(db, interaction) {
     }
 }
 
+/**
+ * Generates and sends an activity frame for the selected user or the interaction user.
+ *
+ * @param {Db} db - The database instance used to retrieve activity data.
+ * @param {ChatInputCommandInteraction} interaction - The command interaction that invoked this function.
+ * @returns {Promise<void>} Resolves after the reply is sent or the error is handled.
+ */
 async function memberActivity(db, interaction) {
     try {
         if (!interaction.guild || !interaction.member) return
         
         await interaction.deferReply()
 
-        const user = interaction.options.getUser('usuario') || interaction.user
+        const user = interaction.options.getUser('usuario') ?? interaction.user
         const member = await interaction.guild.members.fetch(user.id).catch(() => null)
         if (!member) {
             return await interaction.editReply(`No se pudo encontrar al usuario en el servidor.`)
