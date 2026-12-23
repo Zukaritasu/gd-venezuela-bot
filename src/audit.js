@@ -82,7 +82,7 @@ async function messageDelete(message) {
 		if (channelsToIgnore.some(ch => ch === message.channelId)
 			|| author.id === process.env.BOT_ID
 			|| author.bot
-			|| message.guild.id !== process.env.SERVER_GD_VENEZUELA_ID) {
+			|| message?.guild.id !== process.env.SERVER_GD_VENEZUELA_ID) {
 			return
 		}
 
