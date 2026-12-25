@@ -73,7 +73,9 @@ async function processMessage(message) {
 		const compatibleLinks = [
 			/(?:https?:\/\/)?(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)[^\s]+/i,
 			// https://streamable.com/
-			/(?:https?:\/\/)?(?:www\.|m\.)?streamable\.com\/[^\s]+/i
+			/(?:https?:\/\/)?(?:www\.|m\.)?streamable\.com\/[^\s]+/i,
+			// http://tiktok.com/
+			/(?:https?:\/\/)?(?:www\.|m\.)?tiktok\.com\/[^\s]+/i
 		]
 		
 		// If the message has non-media attachments and does not contain
