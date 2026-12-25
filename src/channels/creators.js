@@ -70,11 +70,15 @@ async function processMessage(message) {
 			});
 		}
 
-		const containsYouTubeLink = /(?:https?:\/\/)?(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)[^\s]+/i.test(message.content);
-
+		const compatibleLinks = [
+			/(?:https?:\/\/)?(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)[^\s]+/i,
+			// https://streamable.com/
+			/(?:https?:\/\/)?(?:www\.|m\.)?streamable\.com\/[^\s]+/i
+		]
+		
 		// If the message has non-media attachments and does not contain
-		// a YouTube link, delete it
-		if (hasNonMediaAttachment && !containsYouTubeLink) {
+		// a compatible link, delete it
+		if (hasNonMediaAttachment && !compatibleLinks.some(regex => regex.test(message.content))) {
 			return await message.delete();
 		}
 
